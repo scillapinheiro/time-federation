@@ -19,7 +19,7 @@ export const settings = defineType({
     defineField({
       name: 'whatsapp',
       title: 'WhatsApp para booking',
-      description: 'Só números, com país e DDD. Exemplo: 5548984659669',
+      description: 'Só números, com país e DDD. Exemplo: 5548991336894',
       type: 'string',
       validation: (r) => r.required().regex(/^\d{12,13}$/, {name: 'número com país e DDD'}),
     }),
