@@ -16,7 +16,13 @@ export const live = defineType({
           name: 'show',
           fields: [
             defineField({name: 'date', title: 'Data', type: 'date', validation: (r) => r.required()}),
-            defineField({name: 'city', title: 'Cidade, país', type: 'string', validation: (r) => r.required()}),
+            defineField({
+              name: 'city',
+              title: 'Cidade',
+              description: 'No Brasil, cidade e estado: "Florianópolis, SC". Fora do Brasil, cidade e sigla do país: "Lisboa, PT".',
+              type: 'string',
+              validation: (r) => r.required(),
+            }),
             defineField({name: 'venue', title: 'Local', type: 'string', validation: (r) => r.required()}),
             defineField({
               name: 'status',

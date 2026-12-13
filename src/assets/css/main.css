@@ -529,54 +529,62 @@ body.menu-open { overflow: hidden; }
 }
 
 /* ---------- Live ---------- */
-.board { border-radius: 10px; overflow: hidden; border: 1.5px solid rgb(255 42 26 / 0.5); background: linear-gradient(rgb(23 9 8 / 0.95), rgb(10 4 4 / 0.95)); box-shadow: 0 0 40px rgb(255 42 26 / 0.22); }
+.board { border-radius: 10px; overflow: hidden; border: 1.5px solid rgb(255 42 26 / 0.5); background: linear-gradient(rgb(23 9 8 / 0.95), rgb(10 4 4 / 0.95)); box-shadow: 0 0 40px rgb(255 42 26 / 0.22); container-type: inline-size; }
 .board__bar { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; background: #0a0303; border-bottom: 1px solid var(--line); }
 .board__bar h3 { font: 700 13px var(--font-display); letter-spacing: 0.2em; }
 .board__clock { font: 14px var(--font-mono); letter-spacing: 0.1em; color: var(--red); text-shadow: 0 0 8px rgb(255 42 26 / 0.7); }
 .board__clock b { font-weight: 400; }
 .board__head { display: none; }
 .board__rows { padding: 4px 16px 8px; }
+/* Tiles shrink so the longest city or venue always fits whole: text is never cut */
+.board__rows { --n: max(var(--city, 12), var(--venue, 12), 16); --t: clamp(10px, calc((100cqi - 32px) / var(--n) - 2px), 18px); }
 .board__row { display: grid; grid-template-columns: auto 1fr; grid-template-areas: "date status" "city city" "venue venue" "cta cta"; gap: 10px; padding: 18px 0; border-bottom: 1px solid rgb(255 255 255 / 0.07); }
 .board__row:last-child { border-bottom: 0; }
-.flaps { display: flex; gap: 2px; flex-wrap: nowrap; }
+.flaps { display: flex; gap: 2px; flex-wrap: wrap; row-gap: 4px; }
 .flaps--date { grid-area: date; }
 .flaps--status { grid-area: status; justify-self: end; }
 .flaps--city { grid-area: city; }
 .flaps--venue { grid-area: venue; }
 .board__row .btn { grid-area: cta; }
 .flap {
-  position: relative; display: grid; place-items: center; width: 18px; height: 28px; border-radius: 2px;
-  background: linear-gradient(#1c0e0d 0 50%, #120707 50% 100%); font: 700 13px var(--font-display); color: #fff;
+  position: relative; display: grid; place-items: center; width: var(--t, 18px); height: calc(var(--t, 18px) * 1.55); border-radius: 2px;
+  background: linear-gradient(#1c0e0d 0 50%, #120707 50% 100%); font: 700 calc(var(--t, 18px) * 0.74) var(--font-display); color: #fff;
 }
 .flap::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgb(0 0 0 / 0.8); }
 .flaps--date .flap, .is-onsale .flaps--status .flap { color: var(--red); }
 .board__row.is-soldout .flap, .board__row.is-done .flap { opacity: 0.45; }
 .board__empty { padding: 28px 0; font: 13px var(--font-mono); letter-spacing: 0.18em; color: var(--faint); text-transform: uppercase; }
 button.text-link { cursor: pointer; font-family: var(--font-body); }
-.flaps--city .flap:nth-child(n+14), .flaps--venue .flap:nth-child(n+13) { display: none; }
 .flaps--status .flap { width: 14px; height: 22px; font-size: 10px; background: none; }
 .flaps--status .flap::after { display: none; }
 .live__foot { margin-top: 28px; display: grid; gap: 18px; }
 .live__foot p { display: grid; gap: 14px; color: var(--muted); }
-@media (min-width: 900px) {
+@media (min-width: 768px) and (max-width: 1199px) {
+  .board__rows { --t: clamp(10px, calc((100cqi - 32px) / var(--n) - 2px), 20px); }
+  .board__row .btn { justify-self: start; min-width: 240px; }
+}
+@media (min-width: 1200px) {
   .board__bar { padding: 16px 32px; }
-  .board__head, .board__row { display: grid; grid-template-columns: 132px 330px 308px 1fr 140px; grid-template-areas: none; gap: 0 40px; align-items: center; }
+  /* Columns follow the longest city and venue; tiles shrink to fit the board */
+  .board__head, .board__rows {
+    --n: calc(15 + var(--city, 12) + var(--venue, 12));
+    --t: clamp(10px, calc((100cqi - 64px - 140px - 160px) / var(--n) - 2px), 20px);
+    --cell: calc(var(--t) + 2px);
+  }
+  .board__head, .board__row {
+    display: grid; grid-template-areas: none; gap: 0 40px; align-items: center; justify-content: space-between;
+    grid-template-columns: calc(6 * var(--cell)) calc(var(--city, 12) * var(--cell)) calc(var(--venue, 12) * var(--cell)) calc(9 * var(--cell)) 140px;
+  }
   .board__head { padding: 18px 32px 6px; font: 11px var(--font-mono); letter-spacing: 0.2em; color: var(--faint); }
   .board__rows { padding: 0 32px 12px; }
   .board__row { padding: 14px 0; }
   .flaps--date, .flaps--status, .flaps--city, .flaps--venue, .board__row .btn { grid-area: auto; justify-self: start; }
-  .flap { width: 20px; height: 30px; font-size: 15px; }
-  .flaps--city .flap:nth-child(n+14), .flaps--venue .flap:nth-child(n+13) { display: grid; }
-  .flaps--status .flap { width: 20px; height: 30px; font-size: 15px; background: linear-gradient(#1c0e0d 0 50%, #120707 50% 100%); }
+  .flaps { flex-wrap: nowrap; }
+  .flaps--status .flap { width: var(--t); height: calc(var(--t) * 1.55); font-size: calc(var(--t) * 0.74); background: linear-gradient(#1c0e0d 0 50%, #120707 50% 100%); }
   .flaps--status .flap::after { display: block; }
   .board__row .btn { width: 100%; }
   .live__foot { grid-template-columns: 1fr auto; align-items: center; }
   .live__foot p { display: flex; align-items: center; gap: 24px; }
-  .board__head, .board__row { grid-template-columns: 132px minmax(0, 330px) minmax(0, 308px) minmax(0, 1fr) 140px; }
-}
-@media (min-width: 900px) and (max-width: 1199px) {
-  .board__head, .board__row { grid-template-columns: 132px minmax(0, 1fr) 140px; }
-  .flaps--venue, .board__head span:nth-child(3), .board__head span:nth-child(4), .flaps--status { display: none; }
 }
 /* Each change folds the top half down like a real split-flap */
 .flap { transform-style: preserve-3d; perspective: 120px; }
