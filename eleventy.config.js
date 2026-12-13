@@ -17,8 +17,14 @@ export default function (eleventyConfig) {
     sections?.text?.[id]?.[field]?.[lang] || fallback
   );
 
+  // Split-flap tiles: pads short text with blank tiles and never cuts long text
   eleventyConfig.addFilter("chars", (str, length) =>
-    String(str).toUpperCase().padEnd(length, " ").slice(0, length).split("")
+    String(str).toUpperCase().padEnd(length, " ").split("")
+  );
+
+  // Longest text in a field, so every row of the board gets the same number of tiles
+  eleventyConfig.addFilter("longest", (items, field, min) =>
+    Math.max(min, ...(items || []).map((i) => String(i[field] || "").length))
   );
 
   eleventyConfig.addFilter("range", (from, to) =>
